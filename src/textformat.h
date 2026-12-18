@@ -47,7 +47,7 @@ public:
     ~TextFormat();
 
     QString dataEntryName() {return tr("Basic Text");}
-    QString dataEntryDescription() {return tr("Simple text with a terminating character");}
+    QString dataEntryDescription() {return tr("Simple text with an optional end character");}
     float dataEntryVersion() {return 1.0f;}
 
     //! Convert an arbitrary byte array to a displayable string
@@ -59,6 +59,9 @@ public:
     
 private:
     Ui::TextFormat *ui;
+
+    //! Order must match the items in the end character drop down
+    enum TermChar { TermNone, TermLF, TermCRLF, TermCR, TermNull };
 
     void replaceUnprintableChars(QByteArray &data);
 

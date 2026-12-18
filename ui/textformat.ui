@@ -29,29 +29,39 @@
       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
      </property>
      <property name="buddy">
-      <cstring>spinTermChar</cstring>
+      <cstring>cmbTermChar</cstring>
      </property>
     </widget>
    </item>
    <item row="0" column="2">
-    <widget class="QSpinBox" name="spinTermChar">
-     <property name="keyboardTracking">
-      <bool>false</bool>
-     </property>
-     <property name="suffix">
-      <string/>
-     </property>
-     <property name="prefix">
-      <string>Char </string>
-     </property>
-     <property name="minimum">
-      <number>1</number>
-     </property>
-     <property name="maximum">
-      <number>255</number>
-     </property>
-     <property name="value">
-      <number>13</number>
+    <widget class="QComboBox" name="cmbTermChar">
+     <item>
+      <property name="text">
+       <string>No end character</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>LF</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>CR+LF</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>CR</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Null</string>
+      </property>
+     </item>
+     <property name="currentIndex">
+      <number>3</number>
      </property>
     </widget>
    </item>
