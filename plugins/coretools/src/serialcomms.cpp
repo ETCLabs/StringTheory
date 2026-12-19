@@ -289,8 +289,18 @@ void SerialComms::commPortChanged(int index)
     {
         m_serialPort->close();
     }
+    // Make sure there is actually a port to switch to
+    // (no serial ports detected leaves the list empty and the index at -1)
+    const int portIndex = (index >= 0) ? ui->cmbSerialList->itemData(index).toInt() : -1;
+    if (portIndex < 0 || portIndex >= portList.count())
+    {
+        emit note(QDateTime::currentDateTime(),
+                  tr("No serial port available"),
+                  tr("No serial ports were detected on this computer"), false);
+        return;
+    }
     // Now change port
-    m_serialPort->setPort(portList.at(ui->cmbSerialList->itemData(index).toInt()));
+    m_serialPort->setPort(portList.at(portIndex));
 
     // And assign the settings
     commSettingsChanged();
@@ -302,6 +312,14 @@ void SerialComms::commSettingsChanged()
     // Ensure port is open - can't do anything otherwise
     if (!m_serialPort->isOpen())
     {
+        // Nothing to open if no port has been selected (eg no ports detected)
+        if (m_serialPort->portName().isEmpty())
+        {
+            emit note(QDateTime::currentDateTime(),
+                      tr("No serial port available"),
+                      tr("No serial ports were detected on this computer"), false);
+            return;
+        }
         // Try to open
         if (!m_serialPort->open(QIODevice::ReadWrite))
         {   // Didn't open
