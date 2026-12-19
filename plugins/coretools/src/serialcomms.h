@@ -45,6 +45,7 @@ private:
     QTimer m_timer;
 
 private slots:
+    void refreshPorts();
     void commPortChanged(int index);
     void commSettingsChanged();
 

@@ -1,3 +1,4 @@
+#include <QSignalBlocker>
 #include "serialcomms.h"
 #include "ui_serialcommsform.h"
 
@@ -159,6 +160,8 @@ SerialComms::SerialComms(QObject *parent) :
             this, SLOT(commPortChanged(int)));
     connect(ui->actionCommSettingsChange, SIGNAL(triggered()),
             this, SLOT(commSettingsChanged()));
+    connect(ui->btnRefreshPorts, SIGNAL(clicked()),
+            this, SLOT(refreshPorts()));
 }
 
 QWidget * SerialComms::configWidget()
@@ -170,6 +173,8 @@ void SerialComms::open()
 {
     qDebug("Serial Opened");
     m_buffer.clear();
+    // Pick up any ports added or removed since last time
+    updateActiveSerial();
     commPortChanged(ui->cmbSerialList->currentIndex());
 }
 
@@ -202,8 +207,14 @@ void SerialComms::transmit(const QByteArray &data)
 
 void SerialComms::updateActiveSerial()
 {
+    // Remember what was selected so it can be reselected after the rescan
+    const QString previousPort = m_serialPort->portName();
+
     portList = QSerialPortInfo::availablePorts();
     QSerialPortInfo portInfo;
+
+    // Don't let rebuilding the list look like the user changing port
+    const QSignalBlocker blocker(ui->cmbSerialList);
 
     ui->cmbSerialList->clear();
     qDebug() << "List of ports:";
@@ -224,7 +235,44 @@ void SerialComms::updateActiveSerial()
         qDebug() << "vendor ID:" << QString::number(portInfo.vendorIdentifier(), 16);
         qDebug() << "product ID:" << QString::number(portInfo.productIdentifier(), 16);
         qDebug() << "===================================";
+
+        // Keep the previously selected port selected
+        if (!previousPort.isEmpty() && portInfo.portName() == previousPort)
+        {
+            ui->cmbSerialList->setCurrentIndex(ui->cmbSerialList->count() - 1);
+        }
     }
+}
+
+/*!
+  Re-scan for serial ports (eg a USB adapter was plugged in after the program
+  started). An open port that is still present is left alone.
+*/
+void SerialComms::refreshPorts()
+{
+    const QString previousPort = m_serialPort->portName();
+    const bool wasOpen = m_serialPort->isOpen();
+
+    updateActiveSerial();
+
+    bool stillPresent = false;
+    for (int i=0; i<portList.count(); ++i)
+    {
+        if (portList.at(i).portName() == previousPort)
+        {
+            stillPresent = true;
+            break;
+        }
+    }
+
+    // Nothing to do if the port we are using is still there and working
+    if (wasOpen && stillPresent)
+    {
+        return;
+    }
+
+    // Otherwise (re)select and open a port, or report that there isn't one
+    commPortChanged(ui->cmbSerialList->currentIndex());
 }
 
 void SerialComms::portClosed()
