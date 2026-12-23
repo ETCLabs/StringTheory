@@ -52,18 +52,45 @@ TextFormat::~TextFormat()
 QByteArray TextFormat::byteArray()
 {
     QByteArray tmpData(ui->edSendText->text().toLatin1());
-    // Append terminating character
-    tmpData.append(ui->spinTermChar->value());
+    // Append the selected end character(s)
+    switch (ui->cmbTermChar->currentIndex())
+    {
+    case TermLF:   tmpData.append('\n'); break;
+    case TermCRLF: tmpData.append("\r\n"); break;
+    case TermCR:   tmpData.append('\r'); break;
+    case TermNull: tmpData.append('\0'); break;
+    case TermNone:
+    default:       break;
+    }
     return tmpData;
 }
 
 void TextFormat::setByteArray(const QByteArray data)
 {
     QByteArray tmpData = data;
-    // Put final char into the spinbox
-    char finalChar = tmpData.at(tmpData.size()-1);
-    ui->spinTermChar->setValue(finalChar);
-    tmpData.chop(1);
+    // Work out which end character is on the data and select it
+    int term = TermNone;
+    if (tmpData.endsWith("\r\n"))
+    {
+        term = TermCRLF;
+        tmpData.chop(2);
+    }
+    else if (tmpData.endsWith('\n'))
+    {
+        term = TermLF;
+        tmpData.chop(1);
+    }
+    else if (tmpData.endsWith('\r'))
+    {
+        term = TermCR;
+        tmpData.chop(1);
+    }
+    else if (tmpData.endsWith('\0'))
+    {
+        term = TermNull;
+        tmpData.chop(1);
+    }
+    ui->cmbTermChar->setCurrentIndex(term);
     // Erase all unprintables
     for (int i=0; i < asciiTableSize; ++i)
         tmpData.replace(asciiTable[i].value, "");
